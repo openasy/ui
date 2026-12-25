@@ -18,7 +18,7 @@ What every OpenAsy product is built to do, and why, is recorded with the site in
 Each release attaches the built package to its [GitHub release](https://github.com/openasy/ui/releases); no registry or token is needed.
 
 ```bash
-npm install https://github.com/openasy/ui/releases/download/v0.3.0/openasy-ui-0.3.0.tgz
+npm install https://github.com/openasy/ui/releases/download/v0.17.0/openasy-ui-0.17.0.tgz
 ```
 
 ```tsx

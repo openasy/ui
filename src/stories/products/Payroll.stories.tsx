@@ -1714,6 +1714,12 @@ function SlipView({ person, month, own, onBack, w }: { person: Person; month: st
   const gross = isNov ? person.nov.g : (person.oct?.g ?? 0);
   const net = isNov ? person.nov.n : (person.oct?.n ?? 0);
   const paid = isNov ? person.nov.p : (person.oct?.p ?? 0);
+  // A phone shows a line's days, base and rate under its name.
+  const details = (ln: RawLine) => [
+    ln[4] === null ? "" : ln[5] === "hours" ? w.t("hours", { n: hoursText(ln[4], l) }) : w.t("daysN", { n: ln[4] }),
+    ln[2] !== null && ln[0] !== "base" ? money(ln[2], l) : "",
+    ln[3] !== null ? rate(ln[3], l) : "",
+  ];
   const table = (label: string, k: string, total: [string, number, number | null] | null) => (
     <table aria-label={label} className="w-full border-collapse text-sm">
       <thead>
@@ -1721,20 +1727,20 @@ function SlipView({ person, month, own, onBack, w }: { person: Person; month: st
           <th scope="col" className="px-2.5 py-1.5 text-start font-medium">
             {label}
           </th>
-          <th scope="col" className="px-2 py-1.5 text-end font-medium">
+          <th scope="col" className="px-2 py-1.5 text-end font-medium max-sm:hidden">
             {w.t("quantity")}
           </th>
-          <th scope="col" className="px-2 py-1.5 text-end font-medium">
+          <th scope="col" className="px-2 py-1.5 text-end font-medium max-sm:hidden">
             {w.t("base")}
           </th>
-          <th scope="col" className="px-2 py-1.5 text-end font-medium">
+          <th scope="col" className="px-2 py-1.5 text-end font-medium max-sm:hidden">
             {w.t("rate")}
           </th>
           <th scope="col" className="px-2 py-1.5 text-end font-medium">
             {w.t("amount")}
           </th>
           {prev && (
-            <th scope="col" className="px-2.5 py-1.5 text-end font-medium">
+            <th scope="col" className="px-2.5 py-1.5 text-end font-medium max-sm:hidden">
               {w.t("lastMonth")}
             </th>
           )}
@@ -1747,18 +1753,19 @@ function SlipView({ person, month, own, onBack, w }: { person: Person; month: st
             <tr key={ln[0]} className="border-b border-subtle">
               <td className="px-2.5 py-1.5">
                 {name(ln)}
+                <span className="hidden text-2xs text-fg-muted max-sm:block">{details(ln).filter(Boolean).join(" · ")}</span>
                 {ln[7] !== null && (
                   <span className="block text-2xs text-fg-muted">{typeof ln[7] === "number" ? w.t("agreedNet", { amount: money(ln[7], l) }) : ln[7]}</span>
                 )}
               </td>
-              <td className="px-2 py-1.5 text-end">
-                {ln[4] === null ? "" : ln[5] === "hours" ? w.t("hours", { n: hoursText(ln[4], l) }) : w.t("daysN", { n: ln[4] })}
-              </td>
-              <td className="px-2 py-1.5 text-end font-mono">{ln[2] !== null && ln[0] !== "base" ? money(ln[2], l) : ""}</td>
-              <td className="px-2 py-1.5 text-end">{ln[3] !== null ? rate(ln[3], l) : ""}</td>
+              <td className="px-2 py-1.5 text-end max-sm:hidden">{details(ln)[0]}</td>
+              <td className="px-2 py-1.5 text-end font-mono max-sm:hidden">{details(ln)[1]}</td>
+              <td className="px-2 py-1.5 text-end max-sm:hidden">{details(ln)[2]}</td>
               <td className="px-2 py-1.5 text-end font-mono">{money(ln[1], l)}</td>
               {prev && (
-                <td className="px-2.5 py-1.5 text-end font-mono text-fg-muted">{was(ln[0]) === null || was(ln[0]) === 0 ? "" : money(was(ln[0])!, l)}</td>
+                <td className="px-2.5 py-1.5 text-end font-mono text-fg-muted max-sm:hidden">
+                  {was(ln[0]) === null || was(ln[0]) === 0 ? "" : money(was(ln[0])!, l)}
+                </td>
               )}
             </tr>
           ))}
@@ -1766,11 +1773,10 @@ function SlipView({ person, month, own, onBack, w }: { person: Person; month: st
       {total && (
         <tfoot>
           <tr className="font-semibold">
-            <td className="px-2.5 py-1.5" colSpan={4}>
-              {total[0]}
-            </td>
+            <td className="px-2.5 py-1.5">{total[0]}</td>
+            <td colSpan={3} className="max-sm:hidden" />
             <td className="px-2 py-1.5 text-end font-mono">{money(total[1], l)}</td>
-            {prev && <td className="px-2.5 py-1.5 text-end font-mono text-fg-muted">{total[2] === null ? "" : money(total[2], l)}</td>}
+            {prev && <td className="px-2.5 py-1.5 text-end font-mono text-fg-muted max-sm:hidden">{total[2] === null ? "" : money(total[2], l)}</td>}
           </tr>
         </tfoot>
       )}

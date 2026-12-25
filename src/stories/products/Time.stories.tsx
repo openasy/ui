@@ -1098,16 +1098,33 @@ function SheetTable({ week, editable, onCell }: { week: Week; editable: boolean;
   const { w, locale } = useWords();
   const t = totals(week);
   const lang = (locale === "tr" || locale === "de" ? locale : "en") as "en";
+  // A phone shows one day of the sheet at a time; a wider screen shows the whole week.
+  const [shown, setShown] = useState(0);
+  const off = (i: number) => (i === shown ? "" : "max-sm:hidden");
   return (
     <div className="overflow-x-auto">
-      <table aria-label={w("sheet")} className="w-full min-w-[720px] border-collapse text-sm">
+      <div role="group" aria-label={w("sheet")} className="hidden grid-cols-7 gap-1 border-b border-line px-2 py-2 max-sm:grid">
+        {week.days.map((d, i) => (
+          <button
+            key={d.date}
+            type="button"
+            aria-pressed={i === shown}
+            onClick={() => setShown(i)}
+            className={`flex flex-col items-center rounded border px-0.5 py-1 text-2xs ${i === shown ? "border-accent text-fg" : "border-line text-fg-muted"}`}
+          >
+            <span className="font-medium">{dayLabel(d.date, locale, { weekday: "short" })}</span>
+            <span className="font-mono">{dayTotal(week, i) ? hm(dayTotal(week, i)) : "–"}</span>
+          </button>
+        ))}
+      </div>
+      <table aria-label={w("sheet")} className="w-full border-collapse text-sm sm:min-w-[720px]">
         <thead>
           <tr className="border-b border-line">
             <th scope="col" className="w-[30%] px-2 py-1.5 text-start text-2xs font-medium text-fg-muted">
               {w("projectTask")}
             </th>
-            {week.days.map((d) => (
-              <th key={d.date} scope="col" className={`px-1.5 py-1.5 text-center text-2xs font-medium ${d.working ? "text-fg" : "text-fg-muted"}`}>
+            {week.days.map((d, i) => (
+              <th key={d.date} scope="col" className={`${off(i)} px-1.5 py-1.5 text-center text-2xs font-medium ${d.working ? "text-fg" : "text-fg-muted"}`}>
                 <span className="block">{dayLabel(d.date, locale, { weekday: "short" })}</span>
                 <span className="block font-normal text-fg-muted">{dayLabel(d.date, locale, { day: "numeric", month: "short" })}</span>
                 {(d.holiday || d.leave) && <span className="block truncate font-normal text-warning-text">{d.holiday?.name[lang] ?? d.leave?.name[lang]}</span>}
@@ -1135,7 +1152,7 @@ function SheetTable({ week, editable, onCell }: { week: Week; editable: boolean;
                 </span>
               </th>
               {week.days.map((d, di) => (
-                <td key={d.date} className="px-0.5 py-1">
+                <td key={d.date} className={`px-0.5 py-1 ${off(di)}`}>
                   <Cell
                     value={r.minutes[di] ?? 0}
                     label={`${r.project} ${r.task ?? ""} ${dayLabel(d.date, locale, { weekday: "short", day: "numeric", month: "short" })}`}
@@ -1154,8 +1171,8 @@ function SheetTable({ week, editable, onCell }: { week: Week; editable: boolean;
               <th scope="row" className="px-2 py-1 text-start text-2xs font-normal">
                 {w("leaveRow")}
               </th>
-              {week.days.map((d) => (
-                <td key={d.date} className="px-1 py-1 text-center font-mono text-2xs">
+              {week.days.map((d, i) => (
+                <td key={d.date} className={`px-1 py-1 text-center font-mono text-2xs ${off(i)}`}>
                   {d.leave ? hm(d.leave.minutes) : d.holiday ? w("holiday") : ""}
                 </td>
               ))}
@@ -1169,7 +1186,7 @@ function SheetTable({ week, editable, onCell }: { week: Week; editable: boolean;
             {week.days.map((d, i) => (
               <td
                 key={d.date}
-                className={`px-1 py-1.5 text-center font-mono text-xs ${expectedOf(d) && dayTotal(week, i) > expectedOf(d) ? "text-warning-text" : "text-fg"}`}
+                className={`${off(i)} px-1 py-1.5 text-center font-mono text-xs ${expectedOf(d) && dayTotal(week, i) > expectedOf(d) ? "text-warning-text" : "text-fg"}`}
               >
                 {hm(dayTotal(week, i))}
               </td>
@@ -1182,8 +1199,8 @@ function SheetTable({ week, editable, onCell }: { week: Week; editable: boolean;
             <th scope="row" className="px-2 py-1 text-start text-2xs font-normal">
               {w("expected")}
             </th>
-            {week.days.map((d) => (
-              <td key={d.date} className="px-1 py-1 text-center font-mono text-2xs">
+            {week.days.map((d, i) => (
+              <td key={d.date} className={`px-1 py-1 text-center font-mono text-2xs ${off(i)}`}>
                 {expectedOf(d) ? hm(expectedOf(d)) : "–"}
               </td>
             ))}

@@ -65,7 +65,7 @@ export function fixedT(locale: Locale, ns: string): Translate {
   let t = fixed.get(id);
   if (!t) {
     const f = i18n.getFixedT(locale, ns);
-    t = (key, values) => String(f(key, values));
+    t = (key, values) => String(f(key, values ?? {}));
     fixed.set(id, t);
   }
   return t;

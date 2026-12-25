@@ -100,11 +100,6 @@ const preview: Preview = {
     layout: "padded",
     controls: { expanded: true, matchers: { color: /(background|color|accent)$/i } },
     a11y: { test: "error" },
-    options: {
-      storySort: {
-        order: ["Introduction", "Quality", "Platform", "Foundations", "Layout", "Data", "Charts", "Filters", "Inputs", "Feedback", "Products", "Identity"],
-      },
-    },
   },
 };
 

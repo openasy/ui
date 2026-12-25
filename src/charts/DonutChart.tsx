@@ -39,36 +39,34 @@ export function DonutChart({ label, slices, caption, format = (v) => formatNumbe
   const share = (v: number) => (total ? `${Math.round((v / total) * 100)}%` : "0%");
   // A 2px surface gap between slices, unless one slice is all there is.
   const gap = items.filter((s) => s.value > 0).length > 1 ? 2 : 0;
-  let offset = 0;
+  const lengths = items.map((s) => (total ? (Math.max(0, s.value) / total) * C : 0));
   return (
     <figure className={cn("m-0 flex min-w-0 flex-wrap items-center gap-4", className)} aria-label={label}>
       <div className="relative shrink-0" style={{ width: size, height: size }} onPointerLeave={() => setHover(null)}>
         <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden>
           <circle cx={50} cy={50} r={R - STROKE / 2} fill="none" stroke="var(--oa-subtle)" strokeWidth={STROKE} />
           {total > 0 &&
-            items.map((s) => {
-              const len = (Math.max(0, s.value) / total) * C;
+            items.map((s, i) => {
+              const len = lengths[i]!;
+              const offset = lengths.slice(0, i).reduce((a, l) => a + l, 0);
               const dash = Math.max(0, len - gap);
-              const el =
-                len > 0 ? (
-                  <circle
-                    key={s.id}
-                    data-slice={s.id}
-                    cx={50}
-                    cy={50}
-                    r={R - STROKE / 2}
-                    fill="none"
-                    stroke={s.color}
-                    strokeWidth={hover === s.id ? STROKE + 3 : STROKE}
-                    strokeDasharray={`${dash} ${C - dash}`}
-                    strokeDashoffset={-offset}
-                    className="cursor-default transition-[stroke-width,opacity] duration-150"
-                    style={{ opacity: hover && hover !== s.id ? 0.4 : 1 }}
-                    onPointerEnter={() => setHover(s.id)}
-                  />
-                ) : null;
-              offset += len;
-              return el;
+              return len > 0 ? (
+                <circle
+                  key={s.id}
+                  data-slice={s.id}
+                  cx={50}
+                  cy={50}
+                  r={R - STROKE / 2}
+                  fill="none"
+                  stroke={s.color}
+                  strokeWidth={hover === s.id ? STROKE + 3 : STROKE}
+                  strokeDasharray={`${dash} ${C - dash}`}
+                  strokeDashoffset={-offset}
+                  className="cursor-default transition-[stroke-width,opacity] duration-150"
+                  style={{ opacity: hover && hover !== s.id ? 0.4 : 1 }}
+                  onPointerEnter={() => setHover(s.id)}
+                />
+              ) : null;
             })}
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center" data-testid="donut-center">
